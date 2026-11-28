@@ -44,13 +44,16 @@ the pricing and analytics, the site and the measurement.
 - **Terminal** (`/terminal`): the same panels in one live workspace, Kalshi books and trades
   streamed from the recorder, with a ⌘K command bar.
 - **Insights** (`/insights`): when trading is cheapest, which price bands the market gets wrong,
-  and whether crossing between venues pays after fees.
+  whether crossing between venues pays after fees, and how the books react to scheduled releases
+  and official news (`/insights/news`).
+- **Replay** (`/replay`): a past Kalshi close played back minute by minute, every strike's bid and
+  ask up to the settlement.
 - **How it's built** (`/how-its-built`): the system, its measured numbers and every recording gap.
 - **Accounts**: watchlists, email alerts and an API of Manta's analytics (`/docs/api`).
 
 | Markets | Market page |
 |---|---|
-| <a href="https://mantamarkets.com/markets"><img src="docs/images/markets.png" alt="Markets: open questions busiest first, one opened to its five outcomes with price, spread, size, volume and gap to fair value"></a> | <a href="https://mantamarkets.com/markets"><img src="docs/images/market.png" alt="Market page: a Bitcoin question's chance, price chart with fair value, cost to trade 100 contracts and fair value with its accuracy"></a> |
+| <a href="https://mantamarkets.com/markets"><img src="docs/images/markets.png" alt="Markets: open questions busiest first, each with its venue, leading outcome, price, fair value, 24-hour volume and time to close"></a> | <a href="https://mantamarkets.com/markets"><img src="docs/images/market.png" alt="Market page: a Bitcoin question's chance, bid, ask and spread, price chart with fair value, cost to trade 100 contracts and fair value with its accuracy"></a> |
 
 ## Numbers
 
@@ -102,7 +105,7 @@ in [docs/plan-market-maker.md](docs/plan-market-maker.md), and read-only queries
   Kalshi's own midpoint. Brier score (average squared miss; lower is better), Kalshi's Bitcoin and
   Ether contracts, 2026-11-14 to 11-27: 5 minutes before the close 0.1336 vs 0.1336 (5,280
   predictions, 2,619 events); 1 hour 0.0994 vs Kalshi's 0.1006 (12,957; 1,082); 1 day 0.0847 vs
-  0.0843 (713; 42). The site shows it as a second opinion with this record, not a signal.
+  0.0843 (713; 42). The site shows it as one tool, labelled with this record, not as a signal.
 - **Fair value barely predicts the next move.** Over 2.4 million samples on six days, Kalshi's
   price closed 1.2% of its gap to our fair value within 60 s and 3.0% within 5 minutes; it explains
   0.1% of the moves (R² 0.001), and a gap of 1¢ or more pointed the right way 52.8% of the time
@@ -209,7 +212,7 @@ cd ../pricing && uv run --env-file ../.env manta-contracts ../data/contracts.jso
 cd ../site && cp .env.example .env.local && npm run dev                    # http://localhost:3000
 ```
 
-Sign-in, the waitlist, replay and alerts need their own services (Clerk, Resend, the replay
+Sign-in, replay, news and alerts need their own services (Clerk, Resend, the replay
 server); `.env.example` and `site/.env.example` list each setting.
 
 ## Docs
