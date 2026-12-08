@@ -20,9 +20,16 @@ export type Rules = { paragraphs: string[]; source: string };
 // Levels read per side: the page shows the best 10, the cost calculator walks all of them.
 const DEPTH = 50;
 
-async function get<T>(url: string): Promise<T | null> {
+// Kalshi answers 429 (too many requests) past ~12 requests a second from one address, with no
+// Retry-After; a request a second later passes (measured 2026-12-08). One Market page sends
+// several at once from Vercel's shared addresses, so ~3 in 8 loads lost the price chart.
+async function get<T>(url: string, retries = 2): Promise<T | null> {
   try {
     const r = await fetch(url, { headers: { "User-Agent": "manta-markets" } });
+    if (r.status === 429 && retries > 0) {
+      await new Promise((ok) => setTimeout(ok, 1000));
+      return get(url, retries - 1);
+    }
     if (!r.ok) return null;
     return (await r.json()) as T;
   } catch {
