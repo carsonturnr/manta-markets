@@ -99,8 +99,18 @@ export function Panel({
   );
 }
 
-/** The market brief (lib/brief-api.ts) for the contract in focus, as the market page shows it. */
+/** The market brief (lib/brief-api.ts) for the contract in focus, as the market page shows it.
+ * Signed in only: each brief is a paid model call, and crawlers opening market pages ran them up
+ * (2026-12-06: ~20 to ~1,300 market views a day). */
 export async function BriefPanel({ venue, id }: { venue: string; id: string }) {
+  const { userId } = await auth();
+  if (!userId) {
+    return (
+      <p className="t-empty">
+        <Link href="/account">Sign in</Link> to read an AI summary of this market.
+      </p>
+    );
+  }
   const bullets = await getBrief(venue, id);
   return (
     <div className="t-brief">
