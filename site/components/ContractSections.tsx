@@ -2,6 +2,7 @@
 // home page: its price chart, its rules and the link out to the venue. Server components: each
 // fetches its own data (lib/venues.ts, cached briefly) inside a Suspense boundary. The live panels
 // (book, depth, trades, cost) are in terminal/LivePanels.tsx, the rest in terminal/Panels.tsx.
+import { auth } from "@clerk/nextjs/server";
 import CandleChart from "@/components/CandleChart";
 import { BriefPanel } from "@/components/terminal/Panels";
 import { getBrief } from "@/lib/brief-api";
@@ -65,6 +66,7 @@ export function TradeLink({ c }: { c: Pick<Row, "venue" | "family" | "event"> })
 /** The AI brief (terminal/Panels.tsx BriefPanel) as a section of its own, for a page outside the
  * panel layout (home). Renders nothing when the key is missing or the call fails. */
 export async function MarketBrief({ c }: { c: Pick<Row, "venue" | "id"> }) {
+  if (!(await auth()).userId) return null; // signed in only: see BriefPanel
   if (!(await getBrief(c.venue, c.id))) return null; // cached: BriefPanel reuses it
   return (
     <section className="brief">

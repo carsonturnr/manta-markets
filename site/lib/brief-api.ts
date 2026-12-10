@@ -20,15 +20,16 @@ import {
 // Carson's budget is about $1 a day (2026-11-26). Opus 5.5 with thinking cost $22 in a day: every
 // market page anyone opened called it every 5 minutes. Haiku 5.5 is 40× cheaper ($0.10 / $0.50
 // per million tokens), and with thinking off a brief (~1,500 tokens in, ~300 out) costs about
-// $0.0003, so the cap below holds a server instance to roughly 30 cents a day at worst.
+// $0.0003. The real guard is the sign-in gate (BriefPanel, MarketBrief): from 2026-12-06 crawlers
+// opened ~1,300 market pages a day, and neither the cache below nor the cap holds on Vercel,
+// where "use cache" rarely survives between requests and each server instance counts its own cap.
 const MODEL = "claude-haiku-5-5";
 const MAX_CALLS_PER_DAY = 1000;
 let callDay = "";
 let calls = 0;
 
-/** One contract's brief, cached about 30 minutes per contract and shared by every viewer, so the
- * model is called at most once per contract every 30 minutes (per server instance), and never
- * more than MAX_CALLS_PER_DAY times a day per instance. */
+/** One contract's brief, cached about 30 minutes per contract (when the cache survives) and capped
+ * at MAX_CALLS_PER_DAY per server instance. Call it for signed-in viewers only (see above). */
 export async function getBrief(venue: string, id: string): Promise<string[] | null> {
   "use cache";
   const key = process.env.ANTHROPIC_API_KEY;
