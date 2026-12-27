@@ -33,7 +33,7 @@
 - Not checked on Vercel: the bill after deploy, and whether a browser leaving cancels the function
   (it did against the local stand-in). Read about Vercel's `supportsCancellation` setting.
 - Signed-out crawlers still poll /api/live every 2 s while a page is open, and render pages.
-- Vercel Bot Protection was set to Challenge on 2026-12-27 (another session, Carson approved).
-  Side effect awaiting Carson: /api/v1/* is challenged too, so scripts with an API key get 429
-  until a bypass rule for /api/v1 is added.
+- Done 2026-12-27 (another session, Carson approved): Vercel Bot Protection set to Challenge,
+  with an "API bypass" rule for /api/v1/ so scripts with an API key are not challenged. Curl:
+  /api/v1/pairs and /api/v1/cost answer 401; /, /terminal and /api/live answer 429 challenge.
 - A signed-in tab whose session cookie has lapsed gets one 401, then retries after 30 s.
