@@ -1,8 +1,12 @@
 "use client";
 // The terminal's live data for the contract in focus: its order book and latest trades, shared with
 // every panel that needs them (book, depth, liquidity, tape, ticket) through one React context.
-// Kalshi contracts stream from the recorder's relay (/api/live/stream) while it is up and its book
-// is complete; otherwise, and for Polymarket, /api/live is polled every 2 s while the tab is visible.
+// For a signed-in user, Kalshi contracts stream from the recorder's relay (/api/live/stream) while
+// it is up and its book is complete; otherwise, for Polymarket and for everyone signed out,
+// /api/live is polled every 2 s while the tab is visible. The stream is signed-in only because each
+// one holds a Vercel function open, and nearly every visitor is a crawler: on 2026-12-27 all 734
+// streams in 12 hours ran to the 5-minute limit, about 61 function-hours (docs/decisions.md).
+import { useAuth } from "@clerk/nextjs";
 import { createContext, useContext, useEffect, useState } from "react";
 import { mergeTrades, relayBook, relayTrades, type RelayUpdate } from "@/lib/live";
 import type { Book, Trade } from "@/lib/venues";
@@ -21,7 +25,8 @@ const LiveContext = createContext<Feed>(empty);
 export const useLive = () => useContext(LiveContext);
 
 // After the relay stream fails outright (an error response, which EventSource never retries), try
-// it again this often; meanwhile polling carries the panels.
+// it again this often; meanwhile polling carries the panels. Signed-in users only: signed out, the
+// stream is never opened, so nothing retries against its 401.
 const RETRY_MS = 30_000;
 
 export default function Live({
@@ -36,6 +41,8 @@ export default function Live({
   children: React.ReactNode;
 }) {
   const [feed, setFeed] = useState<Feed>(empty);
+  // False while Clerk loads and when signed out, so a signed-out page never restarts this effect.
+  const signedIn = useAuth().isSignedIn === true;
   useEffect(() => {
     let stop = false;
     let es: EventSource | null = null;
@@ -61,7 +68,7 @@ export default function Live({
     };
 
     const open = () => {
-      if (venue !== "kalshi" || es || stop || document.visibilityState !== "visible") return;
+      if (!signedIn || venue !== "kalshi" || es || stop || document.visibilityState !== "visible") return;
       const s = new EventSource(`/api/live/stream?ticker=${encodeURIComponent(id)}`);
       es = s;
       s.onmessage = (e) => {
@@ -107,7 +114,7 @@ export default function Live({
       close();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [venue, id, token]);
+  }, [venue, id, token, signedIn]);
   return <LiveContext.Provider value={feed}>{children}</LiveContext.Provider>;
 }
 

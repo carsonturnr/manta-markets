@@ -2,8 +2,9 @@
 // is in the URL (?m=kalshi:TICKER or ?m=polymarket:0x…), so a view can be shared, and so is the
 // layout preset (?layout=market|monitor|arb|catalysts); each preset's panel borders can be dragged
 // (components/terminal/ResizableGrid.tsx), sizes kept per layout in the browser. Live panels (book,
-// depth, tape, cost) stream or poll every 2 s; the rest re-render from the server every 15 s. The
-// Market page (/m/...) shows the same panels in one column, and each links to the other.
+// depth, tape, cost) stream when signed in and otherwise poll every 2 s; the rest re-render from
+// the server every 15 s. The Market page (/m/...) shows the same panels in one column, and each
+// links to the other.
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
